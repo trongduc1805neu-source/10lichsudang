@@ -1,6 +1,6 @@
 {
   "name": "LỊCH SỬ ĐẢNG",
-  "description": "Dùng đề học LSD\n",
+  "description": "Luyện đề học Lịch Sử Đảng\n",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

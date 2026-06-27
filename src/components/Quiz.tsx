@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Chapter, Question } from '../types';
-import { ArrowLeft, CheckCircle2, XCircle, RotateCcw, HelpCircle, Check, X, Clock, Target, Volume2, VolumeX, Flame } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, XCircle, RotateCcw, HelpCircle, Check, X, Clock, Target, Volume2, VolumeX, Flame, Music } from 'lucide-react';
 import { ContentRenderer } from './ContentRenderer';
 
 interface Props {
@@ -108,8 +108,21 @@ export default function Quiz({ chapter, onBack }: Props) {
   }, [currentQuestion]);
 
   // Audio State
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(() => {
+    return localStorage.getItem('quiz_isMuted') === 'true';
+  });
+  const [isSFXMuted, setIsSFXMuted] = useState(() => {
+    return localStorage.getItem('quiz_isSFXMuted') === 'true';
+  });
   const [volume, setVolume] = useState(0.25);
+
+  useEffect(() => {
+    localStorage.setItem('quiz_isMuted', String(isMuted));
+  }, [isMuted]);
+
+  useEffect(() => {
+    localStorage.setItem('quiz_isSFXMuted', String(isSFXMuted));
+  }, [isSFXMuted]);
   const audioRef = React.useRef<HTMLAudioElement>(null);
   const correctAudioRef = React.useRef<HTMLAudioElement>(null);
   const wrongAudioRef = React.useRef<HTMLAudioElement>(null);
@@ -193,7 +206,7 @@ export default function Quiz({ chapter, onBack }: Props) {
         return () => clearInterval(timer);
       } else if (timeLeft === 0 && currentQuestion) {
         // Time's up! End exam early.
-        if (endAudioRef.current) {
+        if (endAudioRef.current && !isSFXMuted) {
           endAudioRef.current.volume = volume;
           endAudioRef.current.currentTime = 0;
           endAudioRef.current.play().catch(e => console.error("Audio play error", e));
@@ -372,7 +385,7 @@ export default function Quiz({ chapter, onBack }: Props) {
           playVolume = 1.0;
         }
         
-        if (audioEl) {
+        if (audioEl && !isSFXMuted) {
           audioEl.volume = playVolume;
           audioEl.playbackRate = 1.0;
           audioEl.preservesPitch = true;
@@ -401,7 +414,7 @@ export default function Quiz({ chapter, onBack }: Props) {
       {
         let audioEl = wrongAudioRef.current;
         
-        if (audioEl) {
+        if (audioEl && !isSFXMuted) {
           audioEl.volume = 1.0;
           audioEl.playbackRate = 1.0;
           audioEl.currentTime = 0;
@@ -438,6 +451,11 @@ export default function Quiz({ chapter, onBack }: Props) {
        }
        return prev;
     });
+
+    // Không tự động chuyển câu khi chưa quá 20s để người học có thời gian đọc giải thích
+    if (timeSpentOnThis < 20) {
+      return;
+    }
 
     // Auto advance with delay to ponder
     const hasRealExplanation = currentQuestion.explanation && currentQuestion.explanation.trim() !== "";
@@ -813,11 +831,27 @@ export default function Quiz({ chapter, onBack }: Props) {
                       className="w-16 h-1 bg-zinc-200 rounded-lg appearance-none cursor-pointer accent-[#ed1c24] outline-none"
                     />
                   </div>
+                  {/* Tắt/Bật Nhạc nền */}
                   <button 
                     onClick={() => setIsMuted(!isMuted)}
-                    className="bg-zinc-50 border border-zinc-200 p-2 hover:bg-zinc-100 transition-colors rounded-full flex-shrink-0 cursor-pointer select-none"
+                    className="bg-zinc-50 border border-zinc-200 p-2 hover:bg-zinc-100 transition-colors rounded-full flex-shrink-0 cursor-pointer select-none relative"
+                    title={isMuted ? "Bật nhạc nền" : "Tắt nhạc nền"}
                   >
-                    {isMuted ? <VolumeX className="w-4 h-4 text-zinc-400" /> : <Volume2 className="w-4 h-4 text-[#ed1c24]" />}
+                    <Music className={`w-4 h-4 transition-colors ${isMuted ? "text-zinc-400" : "text-[#ed1c24]"}`} />
+                    {isMuted && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="w-[18px] h-[2px] bg-zinc-400 rotate-45 transform origin-center rounded-full"></div>
+                      </div>
+                    )}
+                  </button>
+
+                  {/* Tắt/Bật Hiệu ứng âm thanh */}
+                  <button 
+                    onClick={() => setIsSFXMuted(!isSFXMuted)}
+                    className="bg-zinc-50 border border-zinc-200 p-2 hover:bg-zinc-100 transition-colors rounded-full flex-shrink-0 cursor-pointer select-none"
+                    title={isSFXMuted ? "Bật âm hiệu ứng" : "Tắt âm hiệu ứng"}
+                  >
+                    {isSFXMuted ? <VolumeX className="w-4 h-4 text-zinc-400" /> : <Volume2 className="w-4 h-4 text-[#ed1c24]" />}
                   </button>
                   {isExamMode && timeLeft !== null && (
                   <div className="bg-[#fff5f5] text-[#ed1c24] border border-[#e58d90]/30 font-semibold text-xs sm:text-sm px-3.5 py-1 rounded-full min-w-[70px] text-center shadow-sm">

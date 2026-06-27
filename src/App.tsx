@@ -86,21 +86,29 @@ export default function App() {
   return (
     <div className="h-screen w-full flex flex-col overflow-hidden max-w-[1440px] mx-auto md:max-w-none relative z-0 bg-white text-zinc-900">
       <header className="h-[80px] md:h-20 bg-white border-b border-zinc-200/80 flex items-center px-4 md:px-8 shrink-0 pt-[env(safe-area-inset-top,16px)] pb-2 relative z-20">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0 w-full">
           {/* Logo */}
-          <div className="flex items-center">
-            <img src="/logo.png" alt="Logo" className="h-10 md:h-12 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(237,28,36,0.15)]" />
+          <div className="flex items-center shrink-0">
+            <img src="/logo.png" alt="Logo" className="h-9 sm:h-10 md:h-12 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(237,28,36,0.15)]" />
           </div>
-          <span className="font-bold text-base sm:text-lg md:text-xl tracking-tight text-zinc-800 mt-1 uppercase">
+          <span className="font-bold text-sm sm:text-base md:text-lg lg:text-xl tracking-tight text-zinc-800 mt-0.5 uppercase min-w-0 flex-1 block truncate">
             {selectedChapter ? (
-              selectedChapter.chapter === 1000 ? 'LUYỆN ĐỀ CHUẨN' : 
-              selectedChapter.chapter === 2000 ? selectedChapter.chapter_title?.toUpperCase() :
-              selectedChapter.chapter === 999 ? 'ĐỀ THI NGẪU NHIÊN' : 
-              selectedChapter.chapter === 998 ? 'ÔN LẠI CÂU SAI' : 
-              <>
-                <span className="truncate">{selectedChapter.chapter_title ? selectedChapter.chapter_title.replace(/^CHƯƠNG\s*[IVXLCDM\d]+[\s:\-.]*/i, '') : ''}</span>
-              </>
-            ) : 'LỊCH SỬ ĐẢNG'}
+              selectedChapter.chapter === 1000 ? (
+                <span className="truncate block">LUYỆN ĐỀ CHUẨN</span>
+              ) : selectedChapter.chapter === 2000 ? (
+                <span className="truncate block">{selectedChapter.chapter_title?.toUpperCase()}</span>
+              ) : selectedChapter.chapter === 999 ? (
+                <span className="truncate block">ĐỀ THI NGẪU NHIÊN</span>
+              ) : selectedChapter.chapter === 998 ? (
+                <span className="truncate block">ÔN LẠI CÂU SAI</span>
+              ) : (
+                <span className="truncate block text-xs sm:text-sm md:text-base lg:text-lg text-zinc-700 leading-tight font-semibold normal-case">
+                  {selectedChapter.chapter_title ? selectedChapter.chapter_title.replace(/^CHƯƠNG\s*[IVXLCDM\d]+[\s:\-.]*/i, '') : ''}
+                </span>
+              )
+            ) : (
+              <span className="truncate block tracking-wider font-extrabold text-zinc-900">LỊCH SỬ ĐẢNG</span>
+            )}
           </span>
         </div>
       </header>
